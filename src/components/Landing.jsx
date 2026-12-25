@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { getAffiliatesCached, weightedAffiliateRotation, trackUpload } from '../lib/supabase'
+import { ReferralTeaser } from './Referrals.jsx'
 import { parseHealthZip } from '../lib/parseHealth'
 import { shortcutRunUrl, isAppleMobile, SHORTCUT_NAME, SHORTCUT_INSTALL_URL } from '../lib/shortcutSync'
 import { openPairing } from './Extras'
@@ -1099,7 +1100,7 @@ function Landing({
               }}>{D}</div></div>{R && <span style={{
               color: "#00FF88",
               fontSize: 11
-            }}>↗</span>}</div>)}</div></div></div><div style={{
+            }}>↗</span>}</div>)}</div></div></div><ReferralTeaser onOpen={() => { window.location.hash = "#referrals" }} /><div style={{
       padding: "0 16px 16px"
     }}><div style={{
         display: "grid",

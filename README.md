@@ -47,6 +47,9 @@ src/lib/visits.js            visitor count: tells /api/visit once per visit (ran
 src/components/Visitors.jsx  Admin → Visitors page
 netlify/functions/visit.js         stores a visit (Netlify Blobs store vitaiq-visits, kept 90 days)
 netlify/functions/visitor-stats.js visitor list, only with the pass admin-auth gives after the right password
+src/components/Referrals.jsx       /#referrals page and the landing-page row that opens it
+src/components/ReferralsAdmin.jsx  Admin → Referrals: paste links, show / hide them
+netlify/functions/referrals.js     stores those links (Netlify Blobs store vitaiq-referrals); changes need the admin pass
 netlify/lib/                       shared by those functions: what a visit contains, the admin pass
 netlify/functions/chat.js         AI Coach  → OpenRouter qwen/qwen3-14b
 netlify/functions/analyze-food.js food photo → OpenRouter google/gemini-2.5-flash-lite
@@ -87,3 +90,6 @@ supabase/*.sql               table definitions (already applied — keep for ref
   Logging in to admin marks that device as yours; "This is me" marks your other ones (e.g. the Home Screen app).
   Stored per visit: time, random ID, country, device type, referring site. No IP address, no health data. Bots are skipped.
 - Admin also opens at /#admin (for phones, where you can't type "vitaiq").
+- Referral sign-up links (Shopee, moomoo, Luno…): pasted in Admin → Referrals, shown at /#referrals and on the landing page.
+  Nothing shows until a link is switched on. Investing and crypto links always carry a "you can lose money" notice.
+  Shopee's affiliate terms ban lucky draws (6.4(i)) and links to other shopping platforms (6.2(e)) on this site.

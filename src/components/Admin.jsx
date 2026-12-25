@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase, getAffiliates, addAffiliatesBulk, addAffiliate, deleteAffiliate } from '../lib/supabase'
 import Visitors from './Visitors.jsx'
+import ReferralsAdmin from './ReferralsAdmin.jsx'
 import { adminToken, markMine, visitorId } from '../lib/visits.js'
 
 const A = {
@@ -490,7 +491,7 @@ function Admin({
         gap: 6,
         marginBottom: 20,
         flexWrap: "wrap"
-      }}>{[["overview", "Overview"], ["visitors", "Visitors"], ["affiliates", "Affiliate links"], ["users", "Users"], ["uploads", "Uploads"]].map(([P, F]) => <button key={P} onClick={() => a(P)} style={D(P)}>{F}</button>)}</div>{o === "overview" && <div><div style={{
+      }}>{[["overview", "Overview"], ["visitors", "Visitors"], ["affiliates", "Affiliate links"], ["referrals", "Referrals"], ["users", "Users"], ["uploads", "Uploads"]].map(([P, F]) => <button key={P} onClick={() => a(P)} style={D(P)}>{F}</button>)}</div>{o === "overview" && <div><div style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fill,minmax(160px,1fr))",
           gap: 10,
@@ -531,7 +532,7 @@ function Admin({
             color: A.muted,
             textAlign: "center",
             padding: 20
-          }}>No uploads yet — data loads when users upload their Apple Watch exports.</div>}</Card></div>}{o === "visitors" && <Visitors />}{o === "affiliates" && <div><div style={{
+          }}>No uploads yet — data loads when users upload their Apple Watch exports.</div>}</Card></div>}{o === "visitors" && <Visitors />}{o === "referrals" && <ReferralsAdmin />}{o === "affiliates" && <div><div style={{
           background: "rgba(77,158,255,0.08)",
           border: "1px solid rgba(77,158,255,0.2)",
           borderRadius: 10,

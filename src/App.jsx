@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import Landing from './components/Landing.jsx'
 import Dashboard from './components/Dashboard.jsx'
 import Admin from './components/Admin.jsx'
+import Referrals from './components/Referrals.jsx'
 import { getOrCreateUser, FREE_UPLOAD_LIMIT } from './lib/supabase.js'
 import { mergeUpload, clearHistory } from './lib/history.js'
 import { buildFromSync, summarizeSync } from './lib/shortcutSync.js'
@@ -45,8 +46,13 @@ function App() {
     };
     return window.addEventListener("keydown", A), () => window.removeEventListener("keydown", A);
   }, []), useEffect(() => {
-    // Phones have no keyboard on the landing page, so vitalstats.netlify.app/#admin opens admin too
-    const S = () => { window.location.hash === "#admin" && (history.replaceState(null, "", window.location.pathname + window.location.search), r("admin")); };
+    // Phones have no keyboard on the landing page, so vitalstats.netlify.app/#admin opens admin too.
+    // #referrals is a page people can be linked to, so it stays in the address and the browser's Back button leaves it.
+    const S = () => {
+      if (window.location.hash === "#admin") history.replaceState(null, "", window.location.pathname + window.location.search), r("admin");
+      else if (window.location.hash === "#referrals") r("referrals");
+      else r(p => p === "referrals" ? "landing" : p);
+    };
     return S(), window.addEventListener("hashchange", S), () => window.removeEventListener("hashchange", S);
   }, []), useEffect(() => {
     async function S() {
@@ -108,7 +114,8 @@ function App() {
       i(null), p(true), r("dashboard");
     };
   const toast = <><SyncToast status={syncStatus} onClose={() => setSyncStatus(null)} /><HandoffLayer /></>;
-  return <>{toast}{t === "admin" ? <Admin onBack={() => r("landing")} /> : t === "dashboard" ? <Dashboard healthData={n} uploadCount={o} freeLimit={FREE_UPLOAD_LIMIT} onBack={x} lang={u} onLangChange={h} nutritionOnly={c} initialTab={c ? "nutrition" : "today"} onClearHistory={() => { clearHistory(); saveData(null); i(null); r("landing"); }} /> : <Landing onUpload={v} onLimitReached={w} uploadCount={o} freeLimit={FREE_UPLOAD_LIMIT} onDemo={y} onNutritionOnly={m} onGoToDashboard={g} hasExistingData={!!getSavedData()} lastUploadedAt={(b = (O = getSavedData()) == null ? undefined : O.meta) == null ? undefined : b.uploadedAt} lang={u} onLangChange={h} />}</>;
+  const leaveReferrals = () => { history.replaceState(null, "", window.location.pathname + window.location.search), r("landing"); };
+  return <>{toast}{t === "admin" ? <Admin onBack={() => r("landing")} /> : t === "referrals" ? <Referrals onBack={leaveReferrals} /> : t === "dashboard" ? <Dashboard healthData={n} uploadCount={o} freeLimit={FREE_UPLOAD_LIMIT} onBack={x} lang={u} onLangChange={h} nutritionOnly={c} initialTab={c ? "nutrition" : "today"} onClearHistory={() => { clearHistory(); saveData(null); i(null); r("landing"); }} /> : <Landing onUpload={v} onLimitReached={w} uploadCount={o} freeLimit={FREE_UPLOAD_LIMIT} onDemo={y} onNutritionOnly={m} onGoToDashboard={g} hasExistingData={!!getSavedData()} lastUploadedAt={(b = (O = getSavedData()) == null ? undefined : O.meta) == null ? undefined : b.uploadedAt} lang={u} onLangChange={h} />}</>;
 }
 
 export default App
