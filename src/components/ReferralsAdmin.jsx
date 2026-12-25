@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { loadAllReferrals, saveReferrals, PRESETS } from '../lib/referrals.js'
+import { loadAllReferrals, saveReferrals } from '../lib/referrals.js'
 
 const C = { surface: '#12121A', surface2: '#1A1A26', border: 'rgba(255,255,255,0.08)', accent: '#00FF88', accentBg: 'rgba(0,255,136,0.10)', text: '#fff', muted: 'rgba(255,255,255,0.45)', sub: 'rgba(255,255,255,0.65)', red: '#FF3B5C', yellow: '#FFD60A' }
 const card = { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, padding: 16, marginBottom: 10 }
@@ -14,7 +14,7 @@ export default function ReferralsAdmin() {
   const load = useCallback(async () => {
     try {
       const saved = await loadAllReferrals()
-      setItems(saved.length ? saved : PRESETS); setMsg(null); setDirty(false)
+      setItems(saved); setMsg(null); setDirty(false)
     } catch (e) { setMsg({ bad: true, text: e.message }) }
   }, [])
   useEffect(() => { load() }, [load])
@@ -24,7 +24,7 @@ export default function ReferralsAdmin() {
     setBusy(true)
     try {
       const saved = await saveReferrals(items), live = saved.filter(i => i.on).length
-      setItems(saved.length ? saved : PRESETS); setDirty(false)
+      setItems(saved); setDirty(false)
       setMsg({ text: live ? `✓ Saved. Visitors now see ${live} link${live === 1 ? '' : 's'}.` : '✓ Saved. Nothing is shown to visitors yet.' })
     } catch (e) { setMsg({ bad: true, text: e.message }) }
     setBusy(false)

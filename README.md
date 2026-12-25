@@ -91,5 +91,6 @@ supabase/*.sql               table definitions (already applied — keep for ref
   Stored per visit: time, random ID, country, device type, referring site. No IP address, no health data. Bots are skipped.
 - Admin also opens at /#admin (for phones, where you can't type "vitaiq").
 - Referral sign-up links (Shopee, moomoo, Luno…): pasted in Admin → Referrals, shown at /#referrals and on the landing page.
-  Nothing shows until a link is switched on. Investing and crypto links always carry a "you can lose money" notice.
+  Only links switched on are shown. The starting list (moomoo on) is in netlify/functions/referrals.js and is used until
+  the first save in Admin; after that only the saved list counts. Investing and crypto links always carry a "you can lose money" notice.
   Shopee's affiliate terms ban lucky draws (6.4(i)) and links to other shopping platforms (6.2(e)) on this site.

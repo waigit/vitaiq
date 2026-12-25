@@ -1,14 +1,6 @@
 // VitaIQ — referral sign-up links. Visitors only ever get the ones switched on in Admin → Referrals.
 import { adminToken } from './visits.js'
 
-// Rows Admin starts with. Nothing here is shown to visitors until a link is pasted and switched on.
-export const PRESETS = [
-  { name: 'Shopee', kind: 'shopping', icon: '🛍️' },
-  { name: 'Lazada', kind: 'shopping', icon: '🛒' },
-  { name: 'moomoo', kind: 'investing', icon: '📈' },
-  { name: 'Luno', kind: 'investing', icon: '🪙' },
-].map(p => ({ url: '', code: '', offer: '', on: false, ...p }))
-
 export async function loadReferrals(options) {
   const res = await fetch('/api/referrals', options)
   if (!res.ok) throw new Error(`Referrals unavailable (${res.status})`)

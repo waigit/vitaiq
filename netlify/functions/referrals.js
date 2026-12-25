@@ -8,6 +8,15 @@ import { getStore } from '@netlify/blobs'
 import { checkToken } from '../lib/adminToken.js'
 
 const KINDS = ['shopping', 'investing', 'other']
+
+// The list until the first save in Admin → Referrals. After that only the saved list counts.
+const STARTING = [
+  { name: 'Shopee', kind: 'shopping', icon: '🛍️' },
+  { name: 'Lazada', kind: 'shopping', icon: '🛒' },
+  { name: 'moomoo', kind: 'investing', icon: '📈', url: 'https://j.moomoo.com/0G8nyF', on: true,
+    offer: "Welcome Package: RM1,500* in new user rewards and RM5,000* in transfer rewards. *moomoo's conditions and campaign dates apply." },
+  { name: 'Luno', kind: 'investing', icon: '🪙' },
+].map(i => ({ url: '', code: '', offer: '', on: false, ...i }))
 const json = (status, body, cache = 'no-store') => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': cache } })
 
 // Deploy previews get their own list so tests never change the real one
@@ -55,6 +64,6 @@ export default async (req, context) => {
 
   const all = new URL(req.url).searchParams.has('all')
   if (all && !admin) return json(401, { error: 'log in again' })
-  const items = (await referralStore(context).get('list', { type: 'json' })) || []
+  const items = (await referralStore(context).get('list', { type: 'json' })) || STARTING
   return all ? json(200, { items }) : json(200, { items: items.filter(i => i.on && i.url) }, 'public, max-age=300')
 }
