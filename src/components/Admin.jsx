@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase, getAffiliates, addAffiliatesBulk, addAffiliate, deleteAffiliate } from '../lib/supabase'
+import Visitors from './Visitors.jsx'
+import { adminToken, markMine, visitorId } from '../lib/visits.js'
 
 const A = {
   bg: "#0A0A0F",
@@ -84,7 +86,7 @@ function colorForCommission(e) {
 function Admin({
   onBack: e
 }) {
-  const [t, r] = useState(() => { try { return sessionStorage.getItem("vitaiq_admin_ok") === "1" } catch { return false } }),
+  const [t, r] = useState(() => { try { return sessionStorage.getItem("vitaiq_admin_ok") === "1" && !!adminToken.get() } catch { return false } }),
     [n, i] = useState(""),
     [authErr, setAuthErr] = useState(""),
     [authBusy, setAuthBusy] = useState(false),
@@ -95,7 +97,7 @@ function Admin({
       setAuthBusy(true); setAuthErr("");
       try {
         const res = await fetch("/api/admin-auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: n }) });
-        if (res.ok) { try { sessionStorage.setItem("vitaiq_admin_ok", "1") } catch {} r(true) }
+        if (res.ok) { const { token } = await res.json(); adminToken.set(token); visitorId() && markMine(visitorId(), true).catch(() => {}); /* this device is yours, not a visitor */ try { sessionStorage.setItem("vitaiq_admin_ok", "1") } catch {} r(true) }
         else setAuthErr(res.status === 401 ? "Wrong password" : res.status === 500 ? "Admin password not set up yet — add ADMIN_PASSWORD in Netlify environment variables" : "Login unavailable — try again");
       } catch { setAuthErr("Login unavailable — check your connection") }
       setAuthBusy(false);
@@ -488,7 +490,7 @@ function Admin({
         gap: 6,
         marginBottom: 20,
         flexWrap: "wrap"
-      }}>{[["overview", "Overview"], ["affiliates", "Affiliate links"], ["users", "Users"], ["uploads", "Uploads"]].map(([P, F]) => <button key={P} onClick={() => a(P)} style={D(P)}>{F}</button>)}</div>{o === "overview" && <div><div style={{
+      }}>{[["overview", "Overview"], ["visitors", "Visitors"], ["affiliates", "Affiliate links"], ["users", "Users"], ["uploads", "Uploads"]].map(([P, F]) => <button key={P} onClick={() => a(P)} style={D(P)}>{F}</button>)}</div>{o === "overview" && <div><div style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fill,minmax(160px,1fr))",
           gap: 10,
@@ -529,7 +531,7 @@ function Admin({
             color: A.muted,
             textAlign: "center",
             padding: 20
-          }}>No uploads yet — data loads when users upload their Apple Watch exports.</div>}</Card></div>}{o === "affiliates" && <div><div style={{
+          }}>No uploads yet — data loads when users upload their Apple Watch exports.</div>}</Card></div>}{o === "visitors" && <Visitors />}{o === "affiliates" && <div><div style={{
           background: "rgba(77,158,255,0.08)",
           border: "1px solid rgba(77,158,255,0.2)",
           borderRadius: 10,

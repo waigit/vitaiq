@@ -43,6 +43,11 @@ public/shortcut.html         setup guide: one-tap install of the VitaIQ Sync sho
 public/VitaIQ Sync.shortcut  the same shortcut as a file (fallback download) — replace both when the shortcut changes
 src/lib/handoff.js           "View on a computer": QR code → iPhone sends its data, end-to-end encrypted (AES-GCM)
 netlify/functions/handoff.js      one-time relay for that ciphertext (Netlify Blobs store vitaiq-handoff, 10-min expiry, deleted on pickup)
+src/lib/visits.js            visitor count: tells /api/visit once per visit (random ID in this browser, no cookies)
+src/components/Visitors.jsx  Admin → Visitors page
+netlify/functions/visit.js         stores a visit (Netlify Blobs store vitaiq-visits, kept 90 days)
+netlify/functions/visitor-stats.js visitor list, only with the pass admin-auth gives after the right password
+netlify/lib/                       shared by those functions: what a visit contains, the admin pass
 netlify/functions/chat.js         AI Coach  → OpenRouter qwen/qwen3-14b
 netlify/functions/analyze-food.js food photo → OpenRouter google/gemini-2.5-flash-lite
 supabase/*.sql               table definitions (already applied — keep for reference)
@@ -75,3 +80,10 @@ supabase/*.sql               table definitions (already applied — keep for ref
   the same analysis as the ZIP upload (`analyzeRows` in parseHealth.js), then merges into history.
 - Today tab: "Sync from iPhone" card with a 7 / 30 days / 3 / 6 months picker that launches the shortcut.
 - Black-page fix: Supabase loads lazily; crashes show a "VitaIQ hit a snag" screen.
+
+## Added 25 Dec 2026
+
+- Visitor tracking: Admin → Visitors shows other people per day, country, device, referring site and each visitor.
+  Logging in to admin marks that device as yours; "This is me" marks your other ones (e.g. the Home Screen app).
+  Stored per visit: time, random ID, country, device type, referring site. No IP address, no health data. Bots are skipped.
+- Admin also opens at /#admin (for phones, where you can't type "vitaiq").

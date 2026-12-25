@@ -2,6 +2,7 @@ import { StrictMode, Component } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
+import { countVisits } from './lib/visits.js'
 
 // Android/desktop Chrome: keep the install prompt so the dashboard can offer an Install button later
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__vitaiqInstallPrompt = e })
@@ -29,3 +30,4 @@ class ErrorBoundary extends Component {
 }
 
 createRoot(document.getElementById("root")).render(<StrictMode><ErrorBoundary><App /></ErrorBoundary></StrictMode>);
+countVisits();

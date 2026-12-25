@@ -45,6 +45,10 @@ function App() {
     };
     return window.addEventListener("keydown", A), () => window.removeEventListener("keydown", A);
   }, []), useEffect(() => {
+    // Phones have no keyboard on the landing page, so vitalstats.netlify.app/#admin opens admin too
+    const S = () => { window.location.hash === "#admin" && (history.replaceState(null, "", window.location.pathname + window.location.search), r("admin")); };
+    return S(), window.addEventListener("hashchange", S), () => window.removeEventListener("hashchange", S);
+  }, []), useEffect(() => {
     async function S() {
       try {
         const j = await getOrCreateUser();

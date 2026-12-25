@@ -16,6 +16,7 @@ const SIMPLE_HEALTH_URL = "https://apps.apple.com/us/app/simple-health-export-cs
       dropSub: "Exported from Simple Health Export CSV",
       dropLink: "or click to browse",
       privacy: "🔒 Processed locally — data never leaves your device",
+      visitNote: "Visit counter: country, device type and a random ID only, no health data",
       demo: "No data yet?",
       demoLink: "",
       step1title: "Download Simple Health Export CSV",
@@ -41,6 +42,7 @@ const SIMPLE_HEALTH_URL = "https://apps.apple.com/us/app/simple-health-export-cs
       dropSub: "Dieksport dari Simple Health Export CSV",
       dropLink: "atau klik untuk semak imbas",
       privacy: "🔒 Diproses secara tempatan — data tidak meninggalkan peranti anda",
+      visitNote: "Kiraan lawatan: negara, jenis peranti dan ID rawak sahaja, tiada data kesihatan",
       demo: "Tiada data?",
       demoLink: "Cuba demo →",
       step1title: "Muat turun Simple Health Export CSV",
@@ -66,6 +68,7 @@ const SIMPLE_HEALTH_URL = "https://apps.apple.com/us/app/simple-health-export-cs
       dropSub: "从 Simple Health Export CSV 导出",
       dropLink: "或点击浏览",
       privacy: "🔒 本地处理 — 数据不会离开您的设备",
+      visitNote: "访问统计仅含国家、设备类型和随机编号，不含健康数据",
       demo: "还没有数据？",
       demoLink: "试用演示 →",
       step1title: "下载 Simple Health Export CSV",
@@ -91,6 +94,7 @@ const SIMPLE_HEALTH_URL = "https://apps.apple.com/us/app/simple-health-export-cs
       dropSub: "Simple Health Export CSV இலிருந்து ஏற்றுமதி",
       dropLink: "அல்லது உலாவ கிளிக் செய்யவும்",
       privacy: "🔒 உள்ளூரில் செயலாக்கப்பட்டது — தரவு உங்கள் சாதனத்தை விட்டு வெளியேறாது",
+      visitNote: "வருகை எண்ணிக்கை: நாடு, சாதன வகை, சீரற்ற ID மட்டும்; சுகாதாரத் தரவு இல்லை",
       demo: "தரவு இல்லையா?",
       demoLink: "டெமோ முயற்சி →",
       step1title: "Simple Health Export CSV பதிவிறக்கவும்",
@@ -976,7 +980,7 @@ function Landing({
           color: "rgba(255,255,255,0.28)",
           textAlign: "center",
           marginBottom: 14
-        }}>{b.privacy}</div><a onClick={r} style={{
+        }}>{b.privacy}<br />{b.visitNote}</div><a onClick={r} style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
