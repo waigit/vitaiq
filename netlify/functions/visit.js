@@ -1,5 +1,8 @@
 // VitaIQ — counts a visit (called by src/lib/visits.js once per visit). See netlify/lib/visitStore.js
 // for exactly what is kept. Entries older than 90 days are deleted.
+// The log lines are read by the 9:05 pm site check to report the day's visitors (Netlify keeps logs ~24 h):
+//   visit who=other|mine id=<first 6 of the random id> country=MY device=iPhone from=direct
+//   visit-skipped bot
 import { visitStore, visitKey, dayMYT, KEEP_DAYS, VISITOR_ID } from '../lib/visitStore.js'
 
 const BOT = /(?<!cu)bot|crawl|spider|slurp|headless|lighthouse|preview|monitor/i // (Cubot is a phone brand)
@@ -32,7 +35,7 @@ export default async (req, context) => {
   if (origin !== site) return empty(403) // only VitaIQ's own pages may report a visit
 
   const ua = req.headers.get('user-agent') || ''
-  if (!/^Mozilla\/5\.0 \(/.test(ua) || BOT.test(ua)) return empty(204)
+  if (!/^Mozilla\/5\.0 \(/.test(ua) || BOT.test(ua)) { console.log('visit-skipped bot'); return empty(204) }
 
   let body = {}
   try { body = JSON.parse((await req.text()).slice(0, 500)) || {} } catch {}
@@ -45,7 +48,8 @@ export default async (req, context) => {
 
   const store = visitStore(context)
   await store.set(visitKey({ now: Date.now(), id: body.id, country, device, ref }), '1', { onlyIfNew: true })
-  console.log(`visit country=${country} device=${device} from=${ref || 'direct'}`)
+  const mine = await store.get(`owner/${body.id}`).catch(() => null)
+  console.log(`visit who=${mine ? 'mine' : 'other'} id=${body.id.slice(0, 6)} country=${country} device=${device} from=${ref || 'direct'}`)
 
   if (Math.random() < 0.05) {
     const job = sweep(store).catch(e => console.warn('visit sweep:', e.message))
