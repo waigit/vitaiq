@@ -15,8 +15,11 @@ export function visitorId() {
   } catch { return null } // storage blocked: can't tell visits apart, so don't count
 }
 
+// Automated browsers, and scanners that say "iPhone" while running on something else
+const isRobot = () => navigator.webdriver || (/iPhone/.test(navigator.userAgent) && !/iPhone/.test(navigator.platform || 'iPhone'))
+
 function report() {
-  if (document.visibilityState !== 'visible') return
+  if (document.visibilityState !== 'visible' || isRobot()) return
   const id = visitorId()
   if (!id) return
   try {

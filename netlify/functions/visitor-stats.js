@@ -15,7 +15,6 @@ export default async (req, context) => {
     try { body = (await req.json()) || {} } catch {}
     if (!VISITOR_ID.test(body.id || '')) return json(400, { error: 'bad id' })
     if (body.mine) await store.set(`owner/${body.id}`, '1'); else await store.delete(`owner/${body.id}`)
-    console.log(`visit-owner id=${body.id.slice(0, 6)} mine=${!!body.mine}`) // lets the evening report leave out a device marked after its visit
     return json(200, { ok: true })
   }
   if (req.method !== 'GET') return json(405, { error: 'method not allowed' })
