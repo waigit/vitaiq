@@ -16,6 +16,9 @@ const STARTING = [
   { name: 'moomoo', kind: 'investing', icon: '📈', url: 'https://j.moomoo.com/0G8nyF', on: true,
     offer: "Welcome Package: RM1,500* in new user rewards and RM5,000* in transfer rewards. *moomoo's conditions and campaign dates apply." },
   { name: 'Luno', kind: 'investing', icon: '🪙' },
+  // Hidden until Wai Git decides: ShopBack also earns from Shopee orders, so it can take the credit from his affiliate links
+  { name: 'ShopBack', kind: 'shopping', icon: '💸', url: 'https://app.shopback.com/M2oXif0Z98b',
+    offer: "RM10 bonus for new members after RM25 of spending and RM10 of confirmed cashback within 180 days. ShopBack's terms apply." },
 ].map(i => ({ url: '', code: '', offer: '', on: false, ...i }))
 const json = (status, body, cache = 'no-store') => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': cache } })
 
