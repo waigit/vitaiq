@@ -15,7 +15,8 @@ const STARTING = [
   { name: 'Lazada', kind: 'shopping', icon: '🛒' },
   { name: 'moomoo', kind: 'investing', icon: '📈', url: 'https://j.moomoo.com/0G8nyF', on: true,
     offer: "Claim up to RM8,000* in moomoo's Investment Rewards Pack. *moomoo's conditions and campaign dates apply." },
-  { name: 'Luno', kind: 'investing', icon: '🪙' },
+  { name: 'Luno', kind: 'investing', icon: '🪙', url: 'https://www.luno.com/wallet/rewards/enter_code?code=TZ8YX9', code: 'TZ8YX9', on: true,
+    offer: "RM75 in Bitcoin for new customers who join with my code. You must verify your ID and buy crypto first: see the minimum in the app. Luno's terms apply." },
   // Shown at Wai Git's request (25 Dec 2026). ShopBack can take the credit for Shopee orders: hide it once Shopee commissions matter
   { name: 'ShopBack', kind: 'shopping', icon: '💸', url: 'https://app.shopback.com/M2oXif0Z98b', code: '5GMIft', on: true,
     offer: "RM10 bonus after you spend RM25, earn RM10 of confirmed cashback and add a withdrawal method within 180 days. Enter my code to join. ShopBack's terms apply." },
