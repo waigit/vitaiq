@@ -95,3 +95,12 @@ supabase/*.sql               table definitions (already applied — keep for ref
   the first save in Admin; after that only the saved list counts. Investing and crypto links always carry a small
   "can go down as well as up" line. Card pictures are in public/referrals/, matched by each link's `look`.
   Shopee's affiliate terms ban lucky draws (6.4(i)) and links to other shopping platforms (6.2(e)) on this site.
+
+## Added 26 Dec 2026
+
+- Sessions never ask for a tag: unnamed ones are just "Workout" (naming by hand is optional). The same session found by two
+  syncs is shown once, and heart rates are whole numbers (`mergeSessions` in `src/lib/sessions.js`).
+- Workout names from a shortcut: `#Workouts types` / `starts` / `ends` in the sync text. A sync with only workouts adds names to
+  the saved dashboard and leaves everything else alone (`mergeWorkoutsOnly`). Apple's Shortcuts has no action that reads
+  workouts; the free Actions app (sindresorhus.com/actions, iOS 26+) adds "Find Workout". Keep it in a separate shortcut
+  ("VitaIQ Workouts"): inside VitaIQ Sync it would break the sync for people without that app.

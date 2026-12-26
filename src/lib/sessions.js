@@ -1,10 +1,11 @@
 // VitaIQ — exercise sessions with heart rate.
 // Two sources:
-//  • Apple workouts (CSV ZIP upload): typed ("Tennis"), Apple's own start/end + calories.
-//  • Detected sessions (iPhone Shortcut sync, which can't read workouts): Apple Watch samples heart
+//  • Apple workouts (CSV ZIP upload, or a shortcut that sends "#Workouts"): typed ("Tennis"),
+//    Apple's own start/end + calories.
+//  • Detected sessions (Apple's own Shortcuts actions can't read workouts): Apple Watch samples heart
 //    rate every few seconds during a recorded workout and only every few minutes otherwise, so a
-//    long run of dense heart-rate samples is a recorded session. These start untyped; the user can
-//    label them (saved on this device).
+//    long run of dense heart-rate samples is a recorded session. These have no type; once the real
+//    workout arrives it takes over their heart rate (mergeSessions). Naming one by hand is optional.
 // Heart rate comes only from real samples; nothing is estimated or filled in.
 
 const LABELS_KEY = 'vitaiq_session_labels'
@@ -70,7 +71,7 @@ function hrStats(samples, startMs, endMs) {
   }
   const series = [...buckets.entries()].sort((a, b) => a[0] - b[0])
     .map(([k, [sum, n]]) => [Math.round(k * bucket / 1000), Math.round(sum / n)]) // [seconds from start, bpm]
-  return { avg: Math.round(wsum / w), max: Math.max(...vals), min: Math.min(...vals), samples: s.length, series }
+  return { avg: Math.round(wsum / w), max: Math.round(Math.max(...vals)), min: Math.round(Math.min(...vals)), samples: s.length, series }
 }
 
 // Runs of dense heart-rate sampling → [{startMs, endMs}]
@@ -133,6 +134,57 @@ export function buildSessions({ workoutRows = [], hrRows = [], dayKey, typeName,
   }
   return sessions.map(({ startMs, endMs, ...s }) => s).sort((a, b) => a.start.localeCompare(b.start))
 }
+
+const at = iso => new Date(iso).getTime()
+const overlapMs = (a, b) => Math.min(at(a.end), at(b.end)) - Math.max(at(a.start), at(b.start))
+const absorb = (keep, gone) => { keep.aka = [...new Set([...(keep.aka || []), gone.id, ...(gone.aka || [])])].filter(id => id !== keep.id) }
+
+// Heart rate of workout w taken from detected session d. When d runs well past the workout (two workouts
+// back to back look like one long session), only the part of the curve inside the workout is used.
+function hrWithin(w, d) {
+  if (!d.hr) return null
+  const from = at(w.start) - at(d.start), to = at(w.end) - at(d.start), slack = 5 * 60e3
+  if (from <= slack && at(d.end) - at(w.end) <= slack) return d.hr
+  const part = (d.hr.series || []).filter(([sec]) => sec * 1000 >= from && sec * 1000 <= to)
+  if (part.length < 3) return null
+  const v = part.map(p => p[1]), t0 = Math.max(0, Math.round(from / 1000))
+  return { avg: Math.round(v.reduce((a, b) => a + b, 0) / v.length), max: Math.max(...v), min: Math.min(...v), samples: part.length, series: part.map(([sec, bpm]) => [sec - t0, bpm]) }
+}
+
+// One entry per real session. Each sync covers a slightly different window, so the same session can be
+// detected twice with different start minutes: the longest one wins. An Apple workout replaces every
+// detected session it overlaps and takes over the heart rate if it came without any.
+// `aka` remembers the ids that were merged away, so a name given to one of them still shows.
+export function mergeSessions(list) {
+  const workouts = [], detected = []
+  for (const s of list || []) {
+    if (!s?.start || !s.end) continue
+    if (s.source !== 'workout') { detected.push({ ...s }); continue }
+    const i = workouts.findIndex(w => Math.abs(at(w.start) - at(s.start)) <= 90e3)
+    if (i < 0) { workouts.push({ ...s }); continue }
+    const old = workouts[i], next = { ...s, calories: s.calories ?? old.calories, aka: old.aka } // newest details, best heart rate
+    if ((old.hr?.samples || 0) > (s.hr?.samples || 0)) next.hr = old.hr
+    if (old.id !== next.id) absorb(next, old)
+    workouts[i] = next
+  }
+  detected.sort((a, b) => (at(b.end) - at(b.start)) - (at(a.end) - at(a.start)) || (b.hr?.samples || 0) - (a.hr?.samples || 0))
+  const kept = [], hrFrom = new Map()
+  for (const d of detected) {
+    const over = workouts.filter(w => overlapMs(w, d) > 0)
+    if (over.length) {
+      for (const w of over) {
+        const ms = overlapMs(w, d), hr = (!w.hr || hrFrom.has(w)) && ms > (hrFrom.get(w) || 0) ? hrWithin(w, d) : null
+        if (hr) { w.hr = hr; hrFrom.set(w, ms) }
+        absorb(w, d)
+      }
+      continue
+    }
+    const k = kept.find(k => overlapMs(k, d) > 0)
+    if (k) absorb(k, d); else kept.push(d)
+  }
+  return [...workouts, ...kept].sort((a, b) => a.start.localeCompare(b.start))
+}
+export const labelOf = (s, labels) => s.type || [s.id, ...(s.aka || [])].map(id => labels[id]).find(Boolean) || null
 
 // ── Labels for detected sessions (this device only) ────────────────────────
 export function loadLabels() {

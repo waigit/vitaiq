@@ -1,7 +1,7 @@
 // VitaIQ — exercise sessions (tennis etc.) with the heart rate recorded during each one.
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts'
-import { loadLabels, saveLabel, ZONES, zoneMinutes } from '../lib/sessions'
+import { loadLabels, saveLabel, labelOf, mergeSessions, ZONES, zoneMinutes } from '../lib/sessions'
 
 const G = '#00FF88', R = '#FF3B5C', MUTED = 'rgba(255,255,255,0.45)'
 const QUICK_TAGS = ['Tennis', 'Running', 'Walking', 'Cycling', 'Strength', 'HIIT', 'Swimming', 'Badminton', 'Yoga']
@@ -51,8 +51,8 @@ export function SessionsCard({ sessions = [], hrDiag = null }) {
   const [custom, setCustom] = useState('')
   const [shown, setShown] = useState(10)
 
-  const list = useMemo(() => [...sessions].reverse().map(s => ({ ...s, label: s.type || labels[s.id] || null })), [sessions, labels])
-  const maxHr = useMemo(() => Math.max(0, ...sessions.map(s => s.hr?.max || 0)) || null, [sessions])
+  const list = useMemo(() => mergeSessions(sessions).reverse().map(s => ({ ...s, label: labelOf(s, labels) })), [sessions, labels])
+  const maxHr = useMemo(() => Math.round(Math.max(0, ...sessions.map(s => s.hr?.max || 0))) || null, [sessions])
 
   // Per-type summary for the last 30 days of data
   const summary = useMemo(() => {
@@ -61,14 +61,14 @@ export function SessionsCard({ sessions = [], hrDiag = null }) {
     const by = {}
     for (const s of list) {
       if (s.start < cut) continue
-      const k = s.label || 'Untagged'
+      const k = s.label || 'Workouts'
       const b = by[k] || (by[k] = { n: 0, min: 0, hr: [] })
       b.n++; b.min += s.durationMin || 0; if (s.hr?.avg) b.hr.push(s.hr.avg)
     }
     return Object.entries(by).sort((a, b) => b[1].n - a[1].n)
   }, [list])
 
-  const tag = (id, label) => { setLabels(saveLabel(id, label)); setTagging(null); setCustom('') }
+  const tag = (s, label) => { for (const old of s.aka || []) saveLabel(old, null); setLabels(saveLabel(s.id, label)); setTagging(null); setCustom('') }
 
   if (!sessions.length) {
     return (
@@ -117,16 +117,15 @@ export function SessionsCard({ sessions = [], hrDiag = null }) {
               <button onClick={() => setOpen(isOpen ? null : s.id)} style={{ all: 'unset', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '12px 14px', cursor: 'pointer' }}>
                 <div style={{ fontSize: 22, width: 28, textAlign: 'center' }}>{icon(s.label)}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: s.label ? '#fff' : 'rgba(255,255,255,0.7)' }}>
-                    {s.label || 'Exercise session'}
-                    {!s.label && <span style={{ marginLeft: 8, fontSize: 10, color: G, fontWeight: 700 }}>TAP TO TAG</span>}
+                  <div style={{ fontSize: 14, fontWeight: 700, color: '#fff' }}>
+                    {s.label || 'Workout'}
                   </div>
                   <div style={{ fontSize: 11, color: MUTED }}>{when(s.start)} · {dur(s.durationMin)}</div>
                 </div>
                 {s.hr ? (
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ fontSize: 15, fontWeight: 800, color: R }}>♥ {s.hr.avg}</div>
-                    <div style={{ fontSize: 10, color: MUTED }}>max {s.hr.max}</div>
+                    <div style={{ fontSize: 10, color: MUTED }}>max {Math.round(s.hr.max)}</div>
                   </div>
                 ) : <div style={{ fontSize: 10, color: MUTED }}>no HR</div>}
               </button>
@@ -150,8 +149,8 @@ export function SessionsCard({ sessions = [], hrDiag = null }) {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(80px,1fr))', gap: 8, marginTop: 10 }}>
                     {[
                       ['Avg HR', s.hr ? `${s.hr.avg} bpm` : '–', R],
-                      ['Max HR', s.hr ? `${s.hr.max} bpm` : '–', R],
-                      ['Min HR', s.hr ? `${s.hr.min} bpm` : '–', '#fff'],
+                      ['Max HR', s.hr ? `${Math.round(s.hr.max)} bpm` : '–', R],
+                      ['Min HR', s.hr ? `${Math.round(s.hr.min)} bpm` : '–', '#fff'],
                       ['Duration', dur(s.durationMin), '#fff'],
                       s.calories != null && ['Active kcal', Math.round(s.calories), '#FFD60A'],
                     ].filter(Boolean).map(([k, v, c]) => (
@@ -180,21 +179,21 @@ export function SessionsCard({ sessions = [], hrDiag = null }) {
                         <>
                           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                             {QUICK_TAGS.map(t => (
-                              <button key={t} onClick={() => tag(s.id, t)} style={{ padding: '6px 10px', borderRadius: 99, border: `1px solid ${labels[s.id] === t ? G : 'rgba(255,255,255,0.15)'}`, background: labels[s.id] === t ? 'rgba(0,255,136,0.12)' : 'transparent', color: '#fff', fontSize: 12, cursor: 'pointer' }}>{icon(t)} {t}</button>
+                              <button key={t} onClick={() => tag(s, t)} style={{ padding: '6px 10px', borderRadius: 99, border: `1px solid ${s.label === t ? G : 'rgba(255,255,255,0.15)'}`, background: s.label === t ? 'rgba(0,255,136,0.12)' : 'transparent', color: '#fff', fontSize: 12, cursor: 'pointer' }}>{icon(t)} {t}</button>
                             ))}
                           </div>
                           <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
                             <input value={custom} onChange={e => setCustom(e.target.value)} maxLength={30} placeholder="Other…" style={{ flex: 1, minWidth: 0, padding: '8px 10px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.15)', background: 'rgba(255,255,255,0.04)', color: '#fff', fontSize: 13 }} />
-                            <button onClick={() => custom.trim() && tag(s.id, custom.trim())} style={{ padding: '8px 12px', borderRadius: 10, border: 'none', background: G, color: '#000', fontWeight: 800, fontSize: 12, cursor: 'pointer' }}>Save</button>
-                            {labels[s.id] && <button onClick={() => tag(s.id, null)} style={{ padding: '8px 10px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.15)', background: 'transparent', color: MUTED, fontSize: 12, cursor: 'pointer' }}>Clear</button>}
+                            <button onClick={() => custom.trim() && tag(s, custom.trim())} style={{ padding: '8px 12px', borderRadius: 10, border: 'none', background: G, color: '#000', fontWeight: 800, fontSize: 12, cursor: 'pointer' }}>Save</button>
+                            {s.label && <button onClick={() => tag(s, null)} style={{ padding: '8px 10px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.15)', background: 'transparent', color: MUTED, fontSize: 12, cursor: 'pointer' }}>Clear</button>}
                           </div>
                         </>
                       ) : (
                         <button onClick={() => setTagging(s.id)} style={{ padding: '7px 12px', borderRadius: 99, border: `1px solid ${G}`, background: 'transparent', color: G, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
-                          {s.label ? `✎ Change tag (${s.label})` : '🏷 Tag this session'}
+                          {s.label ? `✎ Rename (${s.label})` : '✎ Add a name'}
                         </button>
                       )}
-                      <div style={{ fontSize: 10, color: MUTED, marginTop: 6 }}>Found from your watch's workout-mode heart-rate readings. Tags are saved on this device.</div>
+                      <div style={{ fontSize: 10, color: MUTED, marginTop: 6 }}>Found from your watch's workout heart-rate readings. Names you add are saved on this device.</div>
                     </div>
                   )}
                 </div>

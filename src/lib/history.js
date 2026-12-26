@@ -2,6 +2,7 @@
 // Each Apple Health upload is merged into a running history, so trends keep growing
 // even when people export only the last 30 days.
 import { computeHabitInsights, scoreLatest } from './parseHealth'
+import { mergeSessions } from './sessions'
 
 const KEY = 'vitaiq_history_v1'
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -40,6 +41,29 @@ function durationLabel(start, end) {
   return { label: months >= 2 ? `${months} months` : days <= 1 ? '1 day' : `${days} days`, days, months }
 }
 
+function addWorkouts(h, fresh) {
+  h.workouts = h.workouts || {}
+  for (const w of fresh.workouts || []) {
+    // The ZIP and the shortcut can report the same workout with slightly different minutes: keep one
+    for (const [k, o] of Object.entries(h.workouts)) if (o.date === w.date && o.type === w.type && Math.abs((o.durationMin ?? 0) - (w.durationMin ?? 0)) <= 3) delete h.workouts[k]
+    h.workouts[`${w.date}|${w.type}|${w.durationMin ?? ''}`] = w
+  }
+  h.sessions = Object.fromEntries(mergeSessions([...Object.values(h.sessions || {}), ...(fresh.sessions || [])]).map(s => [s.id, s]))
+}
+
+// A sync that carries only workouts (the "VitaIQ Workouts" shortcut) adds their names to what is already
+// on the dashboard. It must not go through mergeUpload: its empty HRV, sleep and readiness would replace the real ones.
+export function mergeWorkoutsOnly(saved, fresh) {
+  const h = loadHistory() || { v: 1, uploads: [], monthly: {}, daily: {}, sleep: {}, sleepTimes: {}, workouts: {}, sessions: Object.fromEntries((saved.sessions || []).map(s => [s.id, s])) }
+  addWorkouts(h, fresh)
+  saveHistory(h)
+  const view = { ...saved,
+    workouts: Object.values(h.workouts).sort((a, b) => a.date.localeCompare(b.date)),
+    sessions: Object.values(h.sessions).sort((a, b) => a.start.localeCompare(b.start)) }
+  try { view.habitInsights = computeHabitInsights(view) } catch (e) { console.warn('habit insights:', e) }
+  return view
+}
+
 // Merge a freshly parsed upload into the stored history and return the combined view
 // that the dashboard should show. `fresh` is the output of parseHealthZip().
 export function mergeUpload(fresh) {
@@ -67,16 +91,7 @@ export function mergeUpload(fresh) {
   }
   for (const [date, v] of Object.entries(fresh.sleep || {})) if (!keepOld(date, h.sleep[date])) h.sleep[date] = v
   for (const t of fresh.sleepTimes || []) if (!keepOld(t.night, h.sleepTimes[t.night])) h.sleepTimes[t.night] = t
-  for (const w of fresh.workouts || []) h.workouts[`${w.date}|${w.type}|${w.durationMin ?? ''}`] = w
-  // Sessions: keyed by start minute. An Apple workout replaces a detected session that overlaps it.
-  h.sessions = h.sessions || {}
-  for (const s of fresh.sessions || []) {
-    if (s.source === 'workout') {
-      for (const [k, o] of Object.entries(h.sessions)) if (o.source === 'detected' && o.start < s.end && s.start < o.end) delete h.sessions[k]
-    } else if (Object.values(h.sessions).some(o => o.source === 'workout' && o.start < s.end && s.start < o.end)) continue
-    const prev = h.sessions[s.id]
-    if (!prev || (s.hr?.samples || 0) >= (prev.hr?.samples || 0) || s.source === 'workout') h.sessions[s.id] = { ...s, hr: s.hr || prev?.hr || null }
-  }
+  addWorkouts(h, fresh)
 
   h.uploads = [...(h.uploads || []), { at: fresh.meta.uploadedAt, start, end, file: fresh.meta.fileName }].slice(-50)
   saveHistory(h)

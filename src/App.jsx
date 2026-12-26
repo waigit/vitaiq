@@ -4,7 +4,7 @@ import Dashboard from './components/Dashboard.jsx'
 import Admin from './components/Admin.jsx'
 import Referrals from './components/Referrals.jsx'
 import { getOrCreateUser, FREE_UPLOAD_LIMIT } from './lib/supabase.js'
-import { mergeUpload, clearHistory } from './lib/history.js'
+import { mergeUpload, mergeWorkoutsOnly, clearHistory } from './lib/history.js'
 import { buildFromSync, summarizeSync } from './lib/shortcutSync.js'
 import { trackUpload } from './lib/supabase.js'
 import { SyncToast, HandoffLayer } from './components/Extras.jsx'
@@ -74,7 +74,15 @@ function App() {
     setSyncStatus({ state: "busy", title: "Syncing from iPhone…" });
     setTimeout(async () => {
       try {
-        const { data, counts } = buildFromSync(raw);
+        const { data, counts, workoutsOnly } = buildFromSync(raw);
+        const saved = workoutsOnly && getSavedData();
+        if (saved) {
+          const view = mergeWorkoutsOnly(saved, data), n = counts.WorkoutActivityType;
+          saveData(view), i(view), r("dashboard");
+          setSyncStatus({ state: "ok", title: `${n} workout${n === 1 ? "" : "s"} named from Apple Health`, detail: [...new Set(data.workouts.map(w => w.type))].slice(0, 6).join(" · ") });
+          setTimeout(() => setSyncStatus(s => s && s.state === "ok" ? null : s), 6000);
+          return;
+        }
         let count;
         try { count = await trackUpload(data.meta || {}); } catch {}
         v(data, count);

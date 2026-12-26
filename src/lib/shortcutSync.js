@@ -95,12 +95,21 @@ export function decodeSyncPayload(raw) {
 //  • column mode: "#Sleep starts" / "#Sleep ends" / "#Sleep values" (or "… dates" / "… values"),
 //    each followed by one item per line — the Shortcut inserts a whole list at once, no loop,
 //    which is much faster. Columns are paired up by position.
-//  Workouts use line mode: "#Workouts" then "start|end|activity type|kcal" (kcal optional).
-const COLUMN = /\s+(start dates?|starts?|end dates?|ends?|dates?|values?)\s*$/i
-const colName = w => { w = w.toLowerCase(); return w.startsWith('end') ? 'end' : w.startsWith('value') ? 'value' : 'start' }
+//  Workouts work both ways: "#Workouts" then "start|end|activity type|kcal" (kcal optional), or
+//    "#Workouts types" / "#Workouts starts" / "#Workouts ends" with one item per line.
+const COLUMN = /\s+(start dates?|starts?|end dates?|ends?|dates?|values?|types?|names?)\s*$/i
+const colName = w => { w = w.toLowerCase(); return w.startsWith('end') ? 'end' : /^(value|type|name)/.test(w) ? 'value' : 'start' }
+
+// "13 Dec 2026 at 4:37 PM" (Shortcuts' own date style) → ISO; dates it can already read stay as they are
+function workoutDate(v) {
+  if (!v || !isNaN(Date.parse(v))) return v
+  const d = new Date(String(v).replace(/\s+at\s+/i, ' ').replace(/[\u202f\u00a0]/g, ' '))
+  return isNaN(d) ? v : d.toISOString()
+}
 
 // Workout: start | end | activity type | kcal (optional). Duration (seconds, as in the CSV) comes from start/end.
 function makeWorkout(start, end, activity, kcal) {
+  start = workoutDate(start); end = workoutDate(end)
   const t0 = Date.parse(start), t1 = end ? Date.parse(end) : NaN
   activity = (activity || '').trim() || 'Workout'
   if (isNaN(t0) || toNumber(activity) != null) return null // needs a real start date and a type name
@@ -149,6 +158,8 @@ export function parseSyncText(text) {
   }
   for (const [t, c] of Object.entries(cols)) {
     const start = c.start || [], end = c.end || [], value = c.value || []
+    // A workout without a type would shift every name after it onto the wrong session: send no names instead
+    if (t === 'WorkoutActivityType' && value.length !== start.length) value.splice(0, value.length, ...start.map(() => 'Workout'))
     const n = Math.min(start.length, value.length, t === 'SleepAnalysis' ? end.length : Infinity)
     for (let i = 0; i < n; i++) push(t, makeRow(t, start[i], end[i], value[i]))
   }
@@ -174,7 +185,8 @@ export function buildFromSync(raw) {
       Object.assign(data.meta, { durationDays: n, durationMonths: mo, durationLabel: mo >= 2 ? `${mo} months` : n <= 1 ? '1 day' : `${n} days` })
     }
   }
-  return { data, counts }
+  const workoutsOnly = Object.keys(rows).every(t => t === 'WorkoutActivityType')
+  return { data, counts, workoutsOnly }
 }
 
 // Short human summary for the toast, e.g. "HRV 30 · Sleep 28 nights · Steps 30"

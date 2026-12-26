@@ -453,6 +453,7 @@ export function analyzeRows(readRows, readRowsAll, meta) {
   const workoutTypeName = v => {
     let q = (v || "Workout").toString().trim();
     q = q.replace(/^HKWorkoutActivityType/, ""), q = q.replace(/([a-z0-9])([A-Z])/g, "$1 $2");
+    q = q.replace(/^[^A-Za-z]+/, "").replace(/\b[a-z]/g, L => L.toUpperCase());
     return q || "Workout";
   };
   const workoutRows = readRowsAll("WorkoutActivityType");
