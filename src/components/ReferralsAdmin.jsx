@@ -45,9 +45,15 @@ export default function ReferralsAdmin() {
         <input aria-label={`${x.name} code`} placeholder="Referral code (optional)" autoCapitalize="off" autoCorrect="off" value={x.code} onChange={e => edit(n, { code: e.target.value })} style={input} />
         <select aria-label={`${x.name} type`} value={x.kind} onChange={e => edit(n, { kind: e.target.value })} style={input}><option value="shopping">Shopping</option><option value="investing">Investing or crypto</option><option value="other">Other</option></select>
       </div>
-      <input aria-label={`${x.name} offer`} placeholder="What new users get (optional)" maxLength={160} value={x.offer} onChange={e => edit(n, { offer: e.target.value })} style={{ ...input, marginTop: 8 }} />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 8, marginTop: 8 }}>
+        <input aria-label={`${x.name} reward`} placeholder="Reward, e.g. RM75 in Bitcoin" maxLength={24} value={x.reward || ''} onChange={e => edit(n, { reward: e.target.value })} style={input} />
+        <input aria-label={`${x.name} reward note`} placeholder="Line under the reward" maxLength={60} value={x.rewardNote || ''} onChange={e => edit(n, { rewardNote: e.target.value })} style={input} />
+        <input aria-label={`${x.name} button`} placeholder="Button text" maxLength={30} value={x.cta || ''} onChange={e => edit(n, { cta: e.target.value })} style={input} />
+      </div>
+      {[['points', 'Benefits, one per line (up to 5)'], ['steps', 'How to get it, one step per line']].map(([key, hint]) => <textarea key={key} aria-label={`${x.name} ${key}`} placeholder={hint} rows={4} value={(x[key] || []).join('\n')} onChange={e => edit(n, { [key]: e.target.value.split('\n') })} style={{ ...input, marginTop: 8, fontFamily: 'inherit', resize: 'vertical' }} />)}
+      <textarea aria-label={`${x.name} offer`} placeholder="Small print: who qualifies and what they must do" maxLength={240} rows={2} value={x.offer} onChange={e => edit(n, { offer: e.target.value })} style={{ ...input, marginTop: 8, fontFamily: 'inherit', resize: 'vertical' }} />
       {otherShop(x) && <div style={{ fontSize: 12, color: C.yellow, lineHeight: 1.5, marginTop: 10 }}>⚠️ Shopee's affiliate terms (6.2(e)) don't allow links to other shopping platforms alongside your Shopee links. Showing this could cost you your Shopee commissions.</div>}
-      {x.kind === 'investing' && <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.5, marginTop: 10 }}>Shown with a "you can lose money" notice. Don't promise returns in the offer text.</div>}
+      {x.kind === 'investing' && <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.5, marginTop: 10 }}>A short "can go down as well as up" line is added in small print. Don't promise returns.</div>}
       <button onClick={() => { setItems(list => list.filter((_, i) => i !== n)); setDirty(true); setMsg(null) }} style={{ background: 'none', border: 'none', color: C.muted, fontSize: 12, padding: '10px 0 0' }}>Remove {x.name || 'this link'}</button>
     </div>)}
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>

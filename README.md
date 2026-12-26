@@ -92,5 +92,6 @@ supabase/*.sql               table definitions (already applied — keep for ref
 - Admin also opens at /#admin (for phones, where you can't type "vitaiq").
 - Referral sign-up links (Shopee, moomoo, Luno…): pasted in Admin → Referrals, shown at /#referrals and on the landing page.
   Only links switched on are shown. The starting list (moomoo, Luno and ShopBack on) is in netlify/functions/referrals.js and is used until
-  the first save in Admin; after that only the saved list counts. Investing and crypto links always carry a "you can lose money" notice.
+  the first save in Admin; after that only the saved list counts. Investing and crypto links always carry a small
+  "can go down as well as up" line. Card pictures are in public/referrals/, matched by each link's `look`.
   Shopee's affiliate terms ban lucky draws (6.4(i)) and links to other shopping platforms (6.2(e)) on this site.

@@ -1012,7 +1012,7 @@ function Landing({
         display: "flex",
         flexDirection: "column",
         gap: 10
-      }}><div style={{
+      }}><ReferralTeaser onOpen={() => { window.location.hash = "#referrals" }} /><div style={{
           background: "rgba(12,12,18,0.85)",
           border: "1px solid rgba(255,255,255,0.08)",
           borderRadius: 10,
@@ -1100,7 +1100,7 @@ function Landing({
               }}>{D}</div></div>{R && <span style={{
               color: "#00FF88",
               fontSize: 11
-            }}>↗</span>}</div>)}</div></div></div><ReferralTeaser onOpen={() => { window.location.hash = "#referrals" }} /><div style={{
+            }}>↗</span>}</div>)}</div></div></div><div style={{
       padding: "0 16px 16px"
     }}><div style={{
         display: "grid",
